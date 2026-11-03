@@ -1,13 +1,12 @@
 # Production image. EU deployment target: Hetzner (DE/FI), Scaleway (FR), AWS eu-central-1, or Vercel with an EU region.
 FROM node:22-slim
 WORKDIR /app
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-# pnpm version comes from "packageManager" in package.json (pinned, so builds are reproducible)
-RUN corepack enable
+# Install a pinned pnpm directly (do not let corepack pick the latest major).
+RUN npm install -g pnpm@10.32.1 && pnpm --version
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages ./packages
 COPY apps ./apps
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --config.onlyBuiltDependencies=esbuild
 ENV NODE_ENV=production \
     PORT=8080 \
     DATABASE_PATH=/data/urgesales.db \
