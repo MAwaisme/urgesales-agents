@@ -3,6 +3,7 @@ services:
     build: .
     ports: ["8080:8080"]
     env_file: .env
+    environment: { SEED_DEMO: "true" }
     volumes: ["urgesales-data:/data"]
 volumes:
   urgesales-data:
