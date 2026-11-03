@@ -1,0 +1,20 @@
+{
+  "name": "@urgesales/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env --import tsx --watch src/server.ts",
+    "start": "node --env-file-if-exists=../../.env --import tsx src/server.ts",
+    "seed": "node --env-file-if-exists=../../.env --import tsx src/seed.ts",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@urgesales/engine": "workspace:*",
+    "@urgesales/packs": "workspace:*",
+    "fastify": "^5.6.0",
+    "@fastify/static": "^8.2.0",
+    "zod": "^4.1.0"
+  }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrgeSales — Painel</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="login" class="auth hidden">
+  <form class="card auth-card" id="loginForm">
+    <div class="brand">Urge<span>Sales</span></div>
+    <p class="muted" data-i18n="loginLead">Equipas de agentes de IA para PME portuguesas</p>
+    <label><span data-i18n="email">Email</span><input name="email" type="email" required autocomplete="username"></label>
+    <label><span data-i18n="password">Palavra-passe</span><input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn primary" type="submit" data-i18n="signIn">Entrar</button>
+    <p class="muted small" data-i18n="demoHint">Demo: clinica@demo.urgesales.com ou export@demo.urgesales.com · demo-password-123</p>
+    <p class="err" id="loginErr"></p>
+    <div class="lang-switch"><button type="button" data-lang="pt-PT">PT</button> · <button type="button" data-lang="en">EN</button></div>
+  </form>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="side">
+    <div class="brand">Urge<span>Sales</span></div>
+    <div class="tenant" id="tenantName"></div>
+    <div class="pack-tag" id="packTag"></div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <div class="lang-switch"><button data-lang="pt-PT">PT</button> · <button data-lang="en">EN</button></div>
+      <button class="link" id="logout" data-i18n="logout">Sair</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

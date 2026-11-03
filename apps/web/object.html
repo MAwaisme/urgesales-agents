@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacidade / Privacy — UrgeSales</title><link rel="stylesheet" href="/app.css"></head>
+<body class="auth">
+<form class="card auth-card" id="f" style="width:460px">
+  <div class="brand" style="color:#0B1530">Urge<span>Sales</span></div>
+  <h1 style="font-size:18px">Os seus dados / Your data</h1>
+  <p class="muted small">Recebeu uma mensagem comercial enviada em nome de uma empresa cliente da UrgeSales. Pode opor-se a novos contactos, pedir acesso aos dados ou pedir o apagamento (RGPD, artigos 15, 17 e 21).<br><br>You received a business message sent on behalf of a UrgeSales customer. You can object to further contact, request access, or request erasure (GDPR Art. 15, 17, 21).</p>
+  <label>Email ou telefone / Email or phone<input name="contact" required></label>
+  <label>Pedido / Request<select name="request"><option value="object">Não me contactem mais / Stop contacting me</option><option value="access">Acesso aos meus dados / Access my data</option><option value="erase">Apagar os meus dados / Erase my data</option></select></label>
+  <button class="btn primary">Enviar / Submit</button>
+  <p id="msg" class="muted"></p>
+</form>
+<script>
+const t = new URLSearchParams(location.search).get("t");
+document.getElementById("f").onsubmit = async (e) => {
+  e.preventDefault(); const f = new FormData(e.target);
+  const r = await fetch(`/api/public/${encodeURIComponent(t)}/object`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ contact: f.get("contact"), request: f.get("request") }) });
+  document.getElementById("msg").textContent = r.ok ? "Pedido registado. Obrigado. / Request recorded. Thank you." : "Erro / Error";
+};
+</script>
+</body></html>

@@ -1,0 +1,27 @@
+{
+  "name": "urgesales-agents",
+  "private": true,
+  "version": "0.1.0",
+  "description": "UrgeSales: EU-hosted AI agent teams for Portuguese SMEs (Export Pack + Health Pack).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @urgesales/api dev",
+    "start": "pnpm --filter @urgesales/api start",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "seed": "pnpm --filter @urgesales/api seed"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.0",
+    "@types/node": "^22.10.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
