@@ -16,7 +16,7 @@ if (!store.userByEmail("clinica@demo.urgesales.com")) {
     dataClassCeiling: "health", approvalPolicy: { preset: "auto_within_limits", dailySendCap: 200, maxDiscountPct: 0 }, monthlyAiBudgetEur: 15,
     settings: { counselVerifiedCountries: [] },
   });
-  store.createUser({ tenantId: clinic.id, email: "clinica@demo.urgesales.com", name: "Dra. Marta Lopes", role: "owner", passwordHash: pw });
+  store.createUser({ id: "user-demo-clinic-owner", tenantId: clinic.id, email: "clinica@demo.urgesales.com", name: "Dra. Marta Lopes", role: "owner", passwordHash: pw });
   const k = (kind: "faq" | "hours" | "price" | "policy" | "service", question: string, content: string) =>
     store.upsertKnowledge({ tenantId: clinic.id, kind, question, content, approved: true });
   k("hours", "Horário de funcionamento", "Abrimos de segunda a sexta das 9h às 19h30 e ao sábado das 9h às 13h. Fechados ao domingo e feriados.");
@@ -36,7 +36,7 @@ if (!store.userByEmail("export@demo.urgesales.com")) {
     dataClassCeiling: "personal", approvalPolicy: { preset: "auto_faq", dailySendCap: 40, maxDiscountPct: 0 }, monthlyAiBudgetEur: 60,
     settings: { counselVerifiedCountries: ["FR", "GB"] },
   });
-  store.createUser({ tenantId: exp.id, email: "export@demo.urgesales.com", name: "Rui Ferreira", role: "owner", passwordHash: pw });
+  store.createUser({ id: "user-demo-export-owner", tenantId: exp.id, email: "export@demo.urgesales.com", name: "Rui Ferreira", role: "owner", passwordHash: pw });
   store.upsertKnowledge({ tenantId: exp.id, kind: "product", question: "Product range", content: "Solid oak and walnut dining tables, chairs and sideboards, made in Paços de Ferreira. FSC-certified wood.", approved: true });
   store.upsertKnowledge({ tenantId: exp.id, kind: "policy", question: "Minimum order and lead time", content: "Minimum order is one mixed 40ft container. Lead time is 6 to 8 weeks.", approved: true });
   store.upsertKnowledge({ tenantId: exp.id, kind: "policy", question: "Private label", content: "We produce private label for retail chains.", approved: true });

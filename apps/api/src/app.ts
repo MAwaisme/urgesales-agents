@@ -10,7 +10,7 @@ import {
 import { handlePatientMessage, draftOutreach, handleEnquiry, classifyReplyRules, preScore, type Buyer } from "@urgesales/packs";
 import type { SqliteStore } from "./db.ts";
 import { buildExecutor } from "./channels.ts";
-import { hashPassword, newToken, requireRole, verifyPassword } from "./auth.ts";
+import { hashPassword, newToken, requireRole, verifyPassword, type Role } from "./auth.ts";
 
 export function buildApp(store: SqliteStore, models: ModelClient) {
   const app = Fastify({ logger: process.env.NODE_ENV === "test" ? false : { level: "info" } });
@@ -55,8 +55,7 @@ export function buildApp(store: SqliteStore, models: ModelClient) {
       settings: { dpaAcceptedAt: new Date().toISOString(), counselVerifiedCountries: [] },
     });
     const userId = store.createUser({ tenantId: tenant.id, email: b.email, name: b.name, role: "owner", passwordHash: hashPassword(b.password) });
-    const token = newToken();
-    store.createSession(userId, token);
+    const token = newToken({ id: userId, tenantId: tenant.id, email: b.email.toLowerCase(), name: b.name, role: "owner" });
     return { token, tenant };
   });
 
@@ -64,13 +63,12 @@ export function buildApp(store: SqliteStore, models: ModelClient) {
     const b = z.object({ email: z.string().email(), password: z.string() }).parse(req.body);
     const u = store.userByEmail(b.email);
     if (!u || !verifyPassword(b.password, u.password_hash)) return reply.code(401).send({ error: "invalid credentials" });
-    const token = newToken();
-    store.createSession(u.id, token);
+    const token = newToken({ id: u.id, tenantId: u.tenant_id, email: u.email, name: u.name, role: u.role as Role });
     return { token, user: { name: u.name, email: u.email, role: u.role }, tenant: store.getTenant(u.tenant_id) };
   });
 
   app.post("/api/auth/logout", { preHandler: viewer }, async (req) => {
-    store.deleteSession(req.headers.authorization!.slice(7));
+    store.revokeToken(req.headers.authorization!.slice(7));
     return { ok: true };
   });
 

@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS buyers (
   recipient_type TEXT NOT NULL, description TEXT, source TEXT NOT NULL, fit_score INTEGER, stage TEXT NOT NULL DEFAULT 'new',
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS revoked_tokens (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at TEXT NOT NULL
 );
@@ -265,8 +266,8 @@ export class SqliteStore implements Store {
   }
 
   // ---- users / sessions
-  createUser(u: { tenantId: string; email: string; name: string; role: string; passwordHash: string }) {
-    const id = randomUUID();
+  createUser(u: { id?: string; tenantId: string; email: string; name: string; role: string; passwordHash: string }) {
+    const id = u.id ?? randomUUID();
     this.db.prepare("INSERT INTO users (id,tenant_id,email,name,role,password_hash,created_at) VALUES (?,?,?,?,?,?,?)")
       .run(id, u.tenantId, u.email.toLowerCase(), u.name, u.role, u.passwordHash, now());
     return id;
@@ -285,6 +286,13 @@ export class SqliteStore implements Store {
   }
   deleteSession(token: string) {
     this.db.prepare("DELETE FROM sessions WHERE token = ?").run(token);
+  }
+  /** Logout for stateless tokens: per-instance deny list (tokens also expire after 14 days). */
+  revokeToken(token: string) {
+    this.db.prepare("INSERT OR REPLACE INTO revoked_tokens (token,expires_at) VALUES (?,?)").run(token, new Date(Date.now() + 14 * 86400_000).toISOString());
+  }
+  isTokenRevoked(token: string) {
+    return !!this.db.prepare("SELECT 1 FROM revoked_tokens WHERE token = ?").get(token);
   }
 
   /** GDPR erasure for a contact across a tenant (PRD 12). */

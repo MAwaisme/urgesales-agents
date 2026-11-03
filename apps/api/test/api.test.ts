@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { MockAdapter, ModelClient } from "@urgesales/engine";
 import { buildApp } from "../src/app.ts";
 import { SqliteStore } from "../src/db.ts";
+import { hashPassword } from "../src/auth.ts";
 
 process.env.NODE_ENV = "test";
 
@@ -112,4 +113,25 @@ test("viewer cannot change policy", async () => {
   const login = (await app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "v@clinic.pt", password: "viewer-password" } })).json() as { token: string };
   const r = await app.inject({ method: "PUT", url: "/api/policy", headers: { authorization: `Bearer ${login.token}` }, payload: { preset: "auto_within_limits", dailySendCap: 10, maxDiscountPct: 0 } });
   assert.equal(r.statusCode, 403);
+});
+
+test("token issued by one instance works on another (serverless / multi-instance)", async () => {
+  const mk = () => {
+    const store = new SqliteStore(":memory:");
+    // both instances have the same seeded user, like the auto-seeded demo on each container
+    store.createTenant({ id: "t1", name: "Clínica", nif: "503504564", pack: "health", plan: "clinic", locale: "pt-PT", dataClassCeiling: "health",
+      approvalPolicy: { preset: "approve_everything", dailySendCap: 10, maxDiscountPct: 0 }, monthlyAiBudgetEur: 15, settings: {} });
+    store.createUser({ id: "u1", tenantId: "t1", email: "a@clinic.pt", name: "A", role: "owner", passwordHash: hashPassword("pw-123456789") });
+    return buildApp(store, new ModelClient({ mock: new MockAdapter(() => "ok") }));
+  };
+  const a = mk(), b = mk();
+  await a.ready(); await b.ready();
+  const login = (await a.inject({ method: "POST", url: "/api/auth/login", payload: { email: "a@clinic.pt", password: "pw-123456789" } })).json() as { token: string };
+  const h = { authorization: `Bearer ${login.token}` };
+  assert.equal((await b.inject({ method: "GET", url: "/api/approvals", headers: h })).statusCode, 200);
+  assert.equal((await b.inject({ method: "GET", url: "/api/handovers", headers: h })).statusCode, 200);
+  const tampered = { authorization: `Bearer ${login.token.slice(0, -2)}xx` };
+  assert.equal((await b.inject({ method: "GET", url: "/api/me", headers: tampered })).statusCode, 401);
+  await b.inject({ method: "POST", url: "/api/auth/logout", headers: h });
+  assert.equal((await b.inject({ method: "GET", url: "/api/me", headers: h })).statusCode, 401);
 });
