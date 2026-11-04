@@ -65,7 +65,8 @@ CREATE TABLE IF NOT EXISTS buyers (
   id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   company TEXT NOT NULL, country TEXT NOT NULL, website TEXT, contact_name TEXT, contact_email TEXT,
   recipient_type TEXT NOT NULL, description TEXT, source TEXT NOT NULL, fit_score INTEGER, stage TEXT NOT NULL DEFAULT 'new',
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  relationship TEXT, last_order_at TEXT, last_order_summary TEXT, total_orders INTEGER
 );
 CREATE TABLE IF NOT EXISTS revoked_tokens (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
@@ -82,6 +83,11 @@ export class SqliteStore implements Store {
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec(SCHEMA);
+    // Lightweight migration for databases created before E3 (relationship columns).
+    const cols = (this.db.prepare("PRAGMA table_info(buyers)").all() as { name: string }[]).map((c) => c.name);
+    for (const [c, t] of [["relationship", "TEXT"], ["last_order_at", "TEXT"], ["last_order_summary", "TEXT"], ["total_orders", "INTEGER"]] as const) {
+      if (!cols.includes(c)) this.db.exec(`ALTER TABLE buyers ADD COLUMN ${c} ${t}`);
+    }
   }
 
   // ---- tenants
@@ -240,9 +246,10 @@ export class SqliteStore implements Store {
   // ---- buyers & appointments
   addBuyer(tenantId: string, b: Record<string, unknown>) {
     const id = String(b.id ?? randomUUID());
-    this.db.prepare("INSERT OR REPLACE INTO buyers (id,tenant_id,company,country,website,contact_name,contact_email,recipient_type,description,source,fit_score,stage,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+    this.db.prepare("INSERT OR REPLACE INTO buyers (id,tenant_id,company,country,website,contact_name,contact_email,recipient_type,description,source,fit_score,stage,created_at,relationship,last_order_at,last_order_summary,total_orders) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
       .run(id, tenantId, String(b.company), String(b.country).toUpperCase(), (b.website as string) ?? null, (b.contactName as string) ?? null, (b.contactEmail as string) ?? null,
-        String(b.recipientType ?? "company_generic"), (b.description as string) ?? null, String(b.source ?? "import"), (b.fitScore as number) ?? null, String(b.stage ?? "new"), now());
+        String(b.recipientType ?? "company_generic"), (b.description as string) ?? null, String(b.source ?? "import"), (b.fitScore as number) ?? null, String(b.stage ?? "new"), now(),
+        (b.relationship as string) ?? null, (b.lastOrderAt as string) ?? null, (b.lastOrderSummary as string) ?? null, (b.totalOrders as number) ?? null);
     return id;
   }
   buyers(tenantId: string) {
@@ -250,6 +257,8 @@ export class SqliteStore implements Store {
       id: String(r.id), company: String(r.company), country: String(r.country), website: r.website ?? undefined, contactName: r.contact_name ?? undefined,
       contactEmail: r.contact_email ?? undefined, recipientType: String(r.recipient_type), description: r.description ?? undefined, source: String(r.source),
       fitScore: r.fit_score ?? undefined, stage: String(r.stage),
+      relationship: r.relationship ?? undefined, lastOrderAt: r.last_order_at ?? undefined, lastOrderSummary: r.last_order_summary ?? undefined,
+      totalOrders: r.total_orders ?? undefined,
     }));
   }
   setBuyerScore(tenantId: string, id: string, score: number, stage?: string) {

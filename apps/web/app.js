@@ -45,7 +45,7 @@
   // ---------------- nav
   const NAV = {
     health: ["overview", "approvals", "handovers", "conversations", "appointments", "knowledge", "simulator", "settings", "audit"],
-    export: ["overview", "approvals", "handovers", "campaign", "buyers", "conversations", "knowledge", "simulator", "settings", "audit"],
+    export: ["overview", "approvals", "handovers", "reactivate", "campaign", "buyers", "conversations", "knowledge", "simulator", "settings", "audit"],
   };
   let counts = { approvals: 0, handovers: 0 };
   async function refreshCounts() {
@@ -201,7 +201,7 @@
       ${list.map((a) => `<tr><td><b>${esc(a.patient_name)}</b><div class="muted">${esc(a.phone)}</div></td><td>${esc(a.type)}</td><td>${fmtDate(a.at)}</td><td><span class="tag t-teal">${esc(a.status)}</span></td></tr>`).join("")}</tbody></table>` : `<div class="empty">—</div>`);
   };
 
-  const stageTag = (s) => ({ contacted: "t-blue", qualified: "t-teal", low_fit: "t-amb", objected: "t-red", replied_interested: "t-or" })[s] || "t-blue";
+  const stageTag = (s) => ({ past: "t-amb", contacted: "t-blue", qualified: "t-teal", low_fit: "t-amb", objected: "t-red", replied_interested: "t-or" })[s] || "t-blue";
   V.buyers = async () => {
     const list = await api("/api/buyers");
     return head(t("nav_buyers"), t("buyers_sub")) + `
@@ -245,6 +245,36 @@
           <pre>${esc(d.subject)}\n\n${esc(d.body)}</pre></div>`; }).join("")}</div>`;
         refreshCounts();
       } catch (err) { $("#cOut").innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+    });
+  };
+
+  V.reactivate = async () => head(t("nav_reactivate"), t("react_sub")) + `
+    <form class="card" id="rForm">
+      <label>${t("news")}<textarea name="news" required minlength="10">We have launched a new walnut dining collection, FSC-certified, and have production capacity for spring deliveries.</textarea></label>
+      <div class="grid g2" style="margin-top:10px">
+        <label>${t("senderName")}<input name="senderName" value="${esc(S.me.user.name)}" required></label>
+        <label>${t("senderAddress")}<input name="senderAddress" value="Paços de Ferreira, Portugal" required></label>
+        <label>${t("dormantMonths")}<input name="dormantMonths" type="number" value="6" min="1" max="120"></label>
+      </div>
+      <div class="actions"><button class="btn primary">${t("react_run")}</button></div></form>
+    <div id="rOut" style="margin-top:16px"></div>`;
+  V.reactivate.bind = () => {
+    $("#rForm").addEventListener("submit", async (e) => {
+      e.preventDefault(); const f = new FormData(e.target);
+      $("#rOut").innerHTML = `<div class="muted">…</div>`;
+      try {
+        const r = await api("/api/export/reactivate", { method: "POST", body: { news: f.get("news"), senderName: f.get("senderName"), senderAddress: f.get("senderAddress"), dormantMonths: Number(f.get("dormantMonths")) } });
+        const k = (v, l) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+        $("#rOut").innerHTML = `<div class="grid g4">${k(r.total, t("nav_buyers"))}${k(r.dormant, t("dormantFound"))}${k(r.pendingApprovals, t("toApproval"))}${k(r.blocked, t("blocked"))}</div>
+          <div class="list" style="margin-top:14px">${r.drafts.map((d) => `<div class="item"><div class="top"><div>
+            ${d.allowed ? `<span class="tag t-teal">${t("toApproval")}</span>` : `<span class="tag t-red">${t("blocked")}</span>`}
+            <span class="title">${esc(d.company)} · ${esc(d.country)} · ${t("priority")} ${d.priority}</span>
+            <div class="meta">${esc(d.reasons.join(" · "))}</div>
+            ${d.complianceNotes.length ? `<div class="meta">${esc(d.complianceNotes.join(" "))}</div>` : ""}</div></div>
+            <pre>${esc(d.subject)}\n\n${esc(d.body)}</pre></div>`).join("")}</div>
+          ${r.notYetDormant.length ? `<p class="muted small" style="margin-top:12px">${t("notDormant")}: ${r.notYetDormant.map((x) => esc(x.company)).join(", ")}</p>` : ""}`;
+        refreshCounts();
+      } catch (err) { $("#rOut").innerHTML = `<p class="err">${esc(err.message)}</p>`; }
     });
   };
 

@@ -20,6 +20,7 @@ Auth: `Authorization: Bearer <token>` from `/api/auth/login` or `/api/auth/signu
 | GET | /api/buyers · POST /api/buyers/import | staff / manager | Export: buyers |
 | POST | /api/export/score | manager | E1: score buyers against a brief |
 | POST | /api/export/campaign | manager | E1: compliance check + drafts → approvals |
+| POST | /api/export/reactivate | manager | E3: dormant past buyers → personal messages → approvals |
 | POST | /api/export/reply | staff | Log & classify a buyer reply |
 | POST | /api/export/check | viewer | Check one country/channel |
 | PUT | /api/settings/counsel-verified | owner | Countries cleared by counsel |

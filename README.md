@@ -7,7 +7,7 @@ Built from **PRD v3 · Portugal Edition** (StartUP Visa / IAPMEI). This reposito
 | Launch pack | MVP workflows |
 |---|---|
 | **Health Pack** — private clinics (dental, physio, aesthetic…) | **H1** enquiry → booking (WhatsApp, web, email) · **H2** reminders 48 h / 24 h / 3 h, waitlist |
-| **Export Pack** — manufacturers (furniture, footwear, textiles, cork…) | **E1** score buyers → country rules → personalised outreach → approval → follow-ups day 4/9/16 · **E4** inbound enquiries |
+| **Export Pack** — manufacturers (furniture, footwear, textiles, cork…) | **E3** win back past buyers (lawful in every market, fastest results) · **E1** score buyers → country rules → personalised outreach → approval → follow-ups day 4/9/16 · **E4** inbound enquiries |
 
 ## What is in the box
 
@@ -35,7 +35,7 @@ pnpm install
 cp .env.example .env          # leave AI keys empty to run fully offline with the mock model
 pnpm seed                     # demo clinic + demo exporter
 pnpm dev                      # http://localhost:8080
-pnpm test                     # 43 tests: engine, packs, API
+pnpm test                     # 47 tests: engine, packs, API
 ```
 
 Demo logins (password `demo-password-123`):

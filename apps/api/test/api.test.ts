@@ -135,3 +135,20 @@ test("token issued by one instance works on another (serverless / multi-instance
   await b.inject({ method: "POST", url: "/api/auth/logout", headers: h });
   assert.equal((await b.inject({ method: "GET", url: "/api/me", headers: h })).statusCode, 401);
 });
+
+test("E3 API: import past buyers, reactivate sends to approval, no duplicates on re-run", async () => {
+  const { app, signup } = await boot();
+  const { h } = await signup("export", "o@fabrica.pt");
+  const old = new Date(Date.now() - 18 * 30.44 * 86_400_000).toISOString().slice(0, 10);
+  const imp = await app.inject({ method: "POST", url: "/api/buyers/import", headers: h, payload: { buyers: [
+    { company: "Eichenhaus GmbH", country: "DE", contactEmail: "m@eiche.example", recipientType: "named_person", contactName: "Markus", source: "crm", relationship: "past_customer", lastOrderAt: old, totalOrders: 3 },
+    { company: "Cold Lead GmbH", country: "DE", contactEmail: "c@cold.example", recipientType: "named_person", source: "web" },
+  ] } });
+  assert.equal(imp.statusCode, 200, imp.body);
+  const brief = { news: "We launched a walnut collection and have capacity for spring.", senderName: "Rui", senderAddress: "Paços de Ferreira" };
+  const r = (await app.inject({ method: "POST", url: "/api/export/reactivate", headers: h, payload: brief })).json() as { total: number; pendingApprovals: number };
+  assert.equal(r.total, 1, "only buyers with a relationship are included");
+  assert.equal(r.pendingApprovals, 1);
+  const again = (await app.inject({ method: "POST", url: "/api/export/reactivate", headers: h, payload: brief })).json() as { pendingApprovals: number };
+  assert.equal(again.pendingApprovals, 0);
+});

@@ -49,6 +49,17 @@ if (!store.userByEmail("export@demo.urgesales.com")) {
     { company: "Lighting World Inc", country: "US", recipientType: "company_generic", contactEmail: "hello@lightingworld.example", source: "lightingworld.example", description: "Lamps and lighting retailer." },
   ];
   for (const b of buyers) store.addBuyer(exp.id, b);
+  // E3 demo: past customers and fair contacts (dates relative to today so the demo never goes stale).
+  const ago = (months: number) => new Date(Date.now() - months * 30.44 * 86_400_000).toISOString().slice(0, 10);
+  const past = [
+    { company: "Bois & Maison SAS", country: "FR", contactName: "Sophie Laurent", contactEmail: "sophie@boisetmaison.example", recipientType: "named_person", relationship: "past_customer", lastOrderAt: ago(20), lastOrderSummary: "3 containers of oak dining tables", totalOrders: 6, source: "own customer records" },
+    { company: "Eichenhaus GmbH", country: "DE", contactName: "Markus Braun", contactEmail: "m.braun@eichenhaus.example", recipientType: "named_person", relationship: "past_customer", lastOrderAt: ago(15), lastOrderSummary: "walnut sideboards", totalOrders: 3, source: "own customer records" },
+    { company: "Casa Robledo SL", country: "ES", contactName: "Lucía Gómez", contactEmail: "lucia@casarobledo.example", recipientType: "named_person", relationship: "quote_no_order", lastOrderAt: ago(9), lastOrderSummary: "quote for 200 oak chairs", totalOrders: 0, source: "quote request by email" },
+    { company: "Arredo Nord Srl", country: "IT", contactName: "Paolo Ricci", contactEmail: "p.ricci@arredonord.example", recipientType: "named_person", relationship: "fair_contact", lastOrderAt: ago(8), lastOrderSummary: "met at Maison&Objet", totalOrders: 0, source: "Maison&Objet Paris, business card" },
+    { company: "Eiken Wonen BV", country: "NL", contactName: "Erik de Vries", contactEmail: "erik@eikenwonen.example", recipientType: "named_person", relationship: "past_customer", lastOrderAt: ago(40), lastOrderSummary: "1 container of dining sets", totalOrders: 1, source: "own customer records" },
+    { company: "Home Republic Ltd", country: "GB", contactName: "Amy Clarke", contactEmail: "amy@homerepublic.example", recipientType: "named_person", relationship: "customer", lastOrderAt: ago(3), lastOrderSummary: "2 containers this year", totalOrders: 8, source: "own customer records" },
+  ];
+  for (const b of past) store.addBuyer(exp.id, { ...b, stage: "past" });
 }
 
 console.log("Seeded demo tenants. Logins: clinica@demo.urgesales.com / export@demo.urgesales.com, password demo-password-123");

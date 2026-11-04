@@ -3,6 +3,7 @@
 ## Done in this MVP
 - Engine: runtime, EU model router, approvals, guardrails, audit, knowledge, weekly report
 - Health H1 (enquiry → booking) and H2 (reminder scheduling, reply parsing, waitlist logic)
+- Export E3 (win back dormant buyers: rank, per-country rules, personal message in their language, approval) — moved into MVP after the v3 review
 - Export E1 (score, country rules, drafts, approval, follow-up timing, reply classification) and E4 (inbound)
 - PT-PT / EN dashboard, website widget, GDPR objection page, roles, Docker, CI
 
@@ -19,7 +20,7 @@
 - [ ] Rate limiting on public endpoints, 2FA, pen test
 
 ## Launch phase (months 6–12)
-- E2 trade fairs, E3 re-activation, H3 recalls, H4 international patients
+- E2 trade fairs, H3 recalls, H4 international patients
 - Moloni or PHC connector, first clinic-software connector, Doctoralia co-existence
 - Voice for clinics, FR / DE / ES for Health
 

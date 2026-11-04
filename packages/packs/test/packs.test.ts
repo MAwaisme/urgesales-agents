@@ -168,3 +168,44 @@ test("E4: inbound qualified, price request gated, hot lead handed over", async (
   assert.equal(r.pendingApprovals.length, 2); // share_price + reply_custom (custom replies need approval)
   assert.equal(d.store.handovers[0]?.reason, "hot_lead");
 });
+
+test("E3: dormant past buyers ranked, email allowed even in DE/ES/IT (prior relationship), active customer skipped", async () => {
+  const { draftReactivation, reactivationPriority } = await import("../src/index.ts");
+  const d = setup("export", "approve_everything");
+  const now = new Date("2026-11-04T10:00:00Z");
+  const ago = (m: number) => new Date(now.getTime() - m * 30.44 * 86_400_000).toISOString();
+  const buyers = [
+    { id: "a", company: "Bois SAS", country: "FR", contactName: "Sophie L", contactEmail: "s@bois.example", recipientType: "named_person" as const, relationship: "past_customer" as const, lastOrderAt: ago(20), totalOrders: 6, source: "crm" },
+    { id: "b", company: "Eichenhaus", country: "DE", contactName: "Markus B", contactEmail: "m@eiche.example", recipientType: "named_person" as const, relationship: "past_customer" as const, lastOrderAt: ago(15), totalOrders: 3, source: "crm" },
+    { id: "c", company: "Active Ltd", country: "GB", contactEmail: "x@active.example", recipientType: "company_generic" as const, relationship: "customer" as const, lastOrderAt: ago(2), totalOrders: 8, source: "crm" },
+    { id: "e", company: "NoMail SL", country: "ES", recipientType: "company_generic" as const, relationship: "fair_contact" as const, lastOrderAt: ago(13), source: "fair" },
+  ];
+  assert.ok(reactivationPriority(buyers[0]!, 12, now).priority > reactivationPriority(buyers[1]!, 12, now).priority);
+  const r = await draftReactivation(d, { company: "Móveis Ferreira", senderName: "Rui", senderAddress: "Paços de Ferreira", objectUrl: "https://x/o", news: "New walnut collection, FSC certified." }, buyers, now);
+  assert.equal(r.dormant, 3);
+  assert.equal(r.pendingApprovals, 2, "FR + DE go to approval (DE allowed via existing relationship)");
+  const de = r.drafts.find((x) => x.buyerId === "b")!;
+  assert.equal(de.allowed, true);
+  assert.equal(de.language, "de");
+  assert.match(de.complianceNotes.join(" "), /narrow/);
+  assert.equal(r.drafts.find((x) => x.buyerId === "e")!.allowed, false, "no email on file");
+  assert.ok(r.notYetDormant.some((x) => x.id === "c"));
+  assert.match(de.body, /Keine weiteren Nachrichten/);
+});
+
+test("E3: fair contacts / quote-only in DE, ES, IT are NOT emailed (exception covers past customers only)", async () => {
+  const { draftReactivation } = await import("../src/index.ts");
+  const d = setup("export", "approve_everything");
+  const now = new Date("2026-11-04T10:00:00Z");
+  const old = new Date(now.getTime() - 14 * 30.44 * 86_400_000).toISOString();
+  const r = await draftReactivation(d, { company: "M", senderName: "R", senderAddress: "PT", objectUrl: "u", news: "New collection out now." }, [
+    { id: "es", company: "Casa", country: "ES", contactName: "Lucía G", contactEmail: "l@c.example", recipientType: "named_person", relationship: "quote_no_order", lastOrderAt: old, source: "quote" },
+    { id: "fr", company: "Salon", country: "FR", contactName: "Luc M", contactEmail: "l@s.example", recipientType: "named_person", relationship: "fair_contact", lastOrderAt: old, source: "fair" },
+  ], now);
+  const es = r.drafts.find((x) => x.buyerId === "es")!;
+  assert.equal(es.allowed, false);
+  assert.match(es.complianceNotes.join(" "), /not a past customer/);
+  assert.doesNotMatch(es.body, /trabajado juntos/, "must not claim a past order");
+  assert.match(es.body, /presupuesto/);
+  assert.equal(r.drafts.find((x) => x.buyerId === "fr")!.allowed, true);
+});

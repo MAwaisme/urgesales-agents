@@ -7,7 +7,7 @@ import {
   AgentRun, CATALOGUE, COUNTRY_RULES, checkOutbound, isExpired, isValidNIF, route,
   type ModelClient, type Tenant, type ProposedAction,
 } from "@urgesales/engine";
-import { handlePatientMessage, draftOutreach, handleEnquiry, classifyReplyRules, preScore, type Buyer } from "@urgesales/packs";
+import { handlePatientMessage, draftOutreach, draftReactivation, handleEnquiry, classifyReplyRules, preScore, type Buyer, type PastBuyer } from "@urgesales/packs";
 import type { SqliteStore } from "./db.ts";
 import { buildExecutor } from "./channels.ts";
 import { hashPassword, newToken, requireRole, verifyPassword, type Role } from "./auth.ts";
@@ -185,6 +185,8 @@ export function buildApp(store: SqliteStore, models: ModelClient) {
         company: z.string().min(1), country: z.string().length(2), website: z.string().optional(), contactName: z.string().optional(),
         contactEmail: z.string().email().optional(), recipientType: z.enum(["company_generic", "named_person", "sole_trader"]).default("company_generic"),
         description: z.string().optional(), source: z.string().min(2),
+        relationship: z.enum(["customer", "past_customer", "fair_contact", "quote_no_order"]).optional(),
+        lastOrderAt: z.string().optional(), lastOrderSummary: z.string().optional(), totalOrders: z.number().int().min(0).optional(),
       })).min(1).max(1000),
     }).parse(req.body);
     const ids = b.buyers.map((x) => store.addBuyer(req.user!.tenantId, x));
@@ -221,6 +223,22 @@ export function buildApp(store: SqliteStore, models: ModelClient) {
     return draftOutreach(deps(tenant), { ...b, company: tenant.name, objectUrl: `${publicBase}/object.html?t=${tenant.id}` }, all as unknown as Buyer[], {
       threshold: b.threshold, counselVerified: settings.counselVerifiedCountries ?? [],
     });
+  });
+
+  // E3: re-activate past buyers (lawful everywhere: prior relationship). PRD v4.
+  app.post("/api/export/reactivate", { preHandler: manager }, async (req) => {
+    const b = z.object({
+      news: z.string().min(10).max(600), senderName: z.string().min(1), senderAddress: z.string().min(3),
+      dormantMonths: z.number().int().min(1).max(120).default(12), maxBatch: z.number().int().min(1).max(100).default(25),
+    }).parse(req.body);
+    const tenant = tenantOf(req.user!.tenantId);
+    const waiting = new Set(store.listApprovals(tenant.id, "pending").filter((a) => a.action.kind === "send_outreach")
+      .map((a) => String((a.action.payload.buyer as { id?: string } | undefined)?.id)));
+    const past = store.buyers(tenant.id)
+      .filter((x) => x.relationship && !["contacted", "objected", "wrong_person"].includes(x.stage) && !waiting.has(x.id))
+      .filter((x) => !x.contactEmail || !store.isSuppressed(tenant.id, String(x.contactEmail)));
+    const publicBase = process.env.PUBLIC_BASE_URL ?? "http://localhost:8080";
+    return draftReactivation(deps(tenant), { ...b, company: tenant.name, objectUrl: `${publicBase}/object.html?t=${tenant.id}` }, past as unknown as PastBuyer[]);
   });
 
   app.post("/api/export/reply", { preHandler: staff }, async (req) => {
