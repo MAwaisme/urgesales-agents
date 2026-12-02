@@ -1,8 +1,8 @@
-# UrgeSales — AI agent teams for Portuguese SMEs
+# UrgeSales — AI agent teams for small businesses
 
-EU-hosted platform where AI **agents** (not chatbots) find customers, talk to them in their language, follow up and book meetings — each task on the right AI model, with the business owner approving what matters.
+A platform where AI **agents** (not chatbots) find customers, talk to them in their language, follow up and book meetings — each task routed to the right AI model, with the business owner approving what matters.
 
-Built from **PRD v3 · Portugal Edition** (StartUP Visa / IAPMEI). This repository is the **MVP** (PRD §18).
+Built for clinics and exporters, with privacy-first model routing (EU data rules supported out of the box). This repository is the **MVP**.
 
 | Launch pack | MVP workflows |
 |---|---|
@@ -77,4 +77,4 @@ The GitHub Actions workflow is in `ci/github-actions-ci.yml`. To enable it, move
 - [`docs/API.md`](docs/API.md) — endpoints
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — what is not built yet
 
-> Legal rules in this code are a planning summary, **not legal advice**. Have a Portuguese lawyer confirm them before the first paying customer.
+> Legal rules in this code are a planning summary, **not legal advice**. Have a local lawyer confirm them before the first paying customer.

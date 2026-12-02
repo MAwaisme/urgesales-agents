@@ -1,6 +1,6 @@
 # Compliance implementation
 
-> Planning summary, not legal advice. Items marked **COUNSEL** must be confirmed by a Portuguese lawyer.
+> Planning summary, not legal advice. Items marked **COUNSEL** must be confirmed by a qualified lawyer.
 
 ## GDPR
 - Signup requires DPA acceptance; tenant = controller, UrgeSales = processor.

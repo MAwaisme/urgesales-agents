@@ -1,4 +1,4 @@
-// PT-PT first, EN second (PRD v3 §05, §18: Portuguese interface from day one).
+// PT-PT first, EN second.
 window.I18N = {
   "pt-PT": {
     loginLead: "Equipas de agentes de IA para PME portuguesas", email: "Email", password: "Palavra-passe", signIn: "Entrar",
@@ -33,7 +33,7 @@ window.I18N = {
     audit_sub: "Cada passo, modelo, custo e aprovação fica registado.",
   },
   en: {
-    loginLead: "AI agent teams for Portuguese SMEs", email: "Email", password: "Password", signIn: "Sign in",
+    loginLead: "AI agent teams for small businesses", email: "Email", password: "Password", signIn: "Sign in",
     demoHint: "Demo: clinica@demo.urgesales.com or export@demo.urgesales.com · demo-password-123", logout: "Log out",
     nav_overview: "Overview", nav_approvals: "Approvals", nav_handovers: "Handovers", nav_conversations: "Conversations",
     nav_knowledge: "Knowledge", nav_simulator: "Test agent", nav_appointments: "Appointments", nav_buyers: "Buyers",

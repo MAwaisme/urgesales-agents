@@ -2,7 +2,7 @@
   "name": "urgesales-agents",
   "private": true,
   "version": "0.1.0",
-  "description": "UrgeSales: EU-hosted AI agent teams for Portuguese SMEs (Export Pack + Health Pack).",
+  "description": "UrgeSales: AI agent teams for small businesses (Export Pack + Health Pack).",
   "type": "module",
   "engines": {
     "node": ">=22.5"

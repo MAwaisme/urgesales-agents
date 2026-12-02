@@ -1,4 +1,4 @@
-# Roadmap (PRD v3 §18)
+# Roadmap
 
 ## Done in this MVP
 - Engine: runtime, EU model router, approvals, guardrails, audit, knowledge, weekly report
